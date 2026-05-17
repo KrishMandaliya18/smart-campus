@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import {
   Search,
   Calendar as CalendarIcon,
@@ -12,16 +12,18 @@ import axios from "axios";
 
 const AdminAttendance = () => {
   const [searchTerm, setSearchTerm] = useState("");
+  // Current month active layer default setting
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth());
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingStudent, setEditingStudent] = useState(null);
   const [formData, setFormData] = useState({ id: "", name: "" });
   const [loading, setLoading] = useState(true);
   
-  const currentYear = 2026; 
+  const currentYear = new Date().getFullYear(); // Dynamic Current Year Tracking
 
-  const months = [
-    { name: "January", days: 31 }, { name: "February", days: 28 },
+  // Base calendar settings
+  const masterMonths = [
+    { name: "January", days: 31 }, { name: "February", days: (currentYear % 4 === 0 ? 29 : 28) },
     { name: "March", days: 31 }, { name: "April", days: 30 },
     { name: "May", days: 31 }, { name: "June", days: 30 },
     { name: "July", days: 31 }, { name: "August", days: 31 },
@@ -29,29 +31,34 @@ const AdminAttendance = () => {
     { name: "November", days: 30 }, { name: "December", days: 31 },
   ];
 
+  // --- NEW: DYNAMIC MONTH FILTER LOGIC ---
+  // Yeh system current live date nikalega aur dropdown me sirf vahi mahine dega jo aa chuke hain ya chal rahe hain
+  const availableMonths = useMemo(() => {
+    const currentLiveMonth = new Date().getMonth(); // 0 = Jan, 1 = Feb etc.
+    return masterMonths
+      .map((m, index) => ({ ...m, index })) // Track original month index sequence
+      .filter(m => m.index <= currentLiveMonth); // Future months automatic hidden layers
+  }, [currentYear]);
+
   const [students, setStudents] = useState([]);
 
-  // --- 1. Fetch Students & Their Attendance from DB ---
   const fetchStudents = async () => {
     try {
       setLoading(true);
       const userInfo = sessionStorage.getItem('userInfo');
       const token = userInfo ? JSON.parse(userInfo).token : null;
 
-      // Sabhi students ko fetch karein
       const res = await axios.get("/api/auth/all-students", {
         headers: { 'Authorization': `Bearer ${token}` }
       });
 
       const fetchedData = res.data.data || res.data;
 
-      // Har student ki attendance detail fetch karke merge karein
       const formattedData = await Promise.all(fetchedData.map(async (user) => {
         try {
           const attRes = await axios.get(`/api/attendance/${user.universityId}`);
           const records = attRes.data.data || [];
           
-          // Data format ko UI ke hisaab se convert karein
           const attendanceMap = {};
           records.forEach(rec => {
             if (!attendanceMap[rec.year]) attendanceMap[rec.year] = {};
@@ -82,18 +89,16 @@ const AdminAttendance = () => {
   }, []);
 
   const getNextStatus = (currentStatus) => {
-    if (currentStatus === true) return false; // Present -> Absent
-    if (currentStatus === false) return null;  // Absent -> Unmarked
-    return true; // Unmarked -> Present
+    if (currentStatus === true) return false; 
+    if (currentStatus === false) return null;  
+    return true; 
   };
 
-  // --- 2. Toggle Attendance & Save to DB Permanent ---
   const toggleAttendance = async (studentId, day) => {
     const student = students.find(s => s.id === studentId);
     const currentStatus = student.attendance?.[currentYear]?.[selectedMonth]?.[day];
     const newStatusBool = getNextStatus(currentStatus);
     
-    // UI Update (Optimistic)
     const updatedStudents = students.map((s) => {
       if (s.id === studentId) {
         const newAtt = { ...s.attendance };
@@ -111,7 +116,6 @@ const AdminAttendance = () => {
     });
     setStudents(updatedStudents);
 
-    // Database Update
     if (newStatusBool !== null) {
       try {
         await axios.post("/api/attendance/toggle", {
@@ -124,13 +128,21 @@ const AdminAttendance = () => {
       } catch (err) {
         console.error("Failed to save attendance:", err);
         alert("Attendance save nahi ho saki. Please try again.");
-        fetchStudents(); // Rollback UI if failed
+        fetchStudents(); 
       }
     }
   };
 
   const markAllPresent = async () => {
     const today = new Date().getDate();
+    const currentLiveMonth = new Date().getMonth();
+
+    // Check layer to ensure admin is marking attendance for the actual running month
+    if (selectedMonth !== currentLiveMonth) {
+      alert("Aap batch attendance sirf chal rahe (Current Live) mahine me hi mark kar sakte hain!");
+      return;
+    }
+
     if (window.confirm(`Mark all filtered students as Present for Day ${today}?`)) {
       for (const student of filteredStudents) {
         try {
@@ -145,7 +157,7 @@ const AdminAttendance = () => {
           console.error(`Error marking ${student.id}:`, err);
         }
       }
-      fetchStudents(); // Refresh data after batch update
+      fetchStudents(); 
     }
   };
 
@@ -173,7 +185,7 @@ const AdminAttendance = () => {
     const ws = XLSX.utils.json_to_sheet(reportData);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Attendance");
-    XLSX.writeFile(wb, `Report_${months[selectedMonth].name}.xlsx`);
+    XLSX.writeFile(wb, `Report_${masterMonths[selectedMonth].name}.xlsx`);
   };
 
   if (loading) return <div className="p-10 text-white text-center">Loading Data...</div>;
@@ -184,10 +196,10 @@ const AdminAttendance = () => {
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
         <div>
           <h1 className="text-4xl font-black tracking-tighter text-white uppercase italic">
-            {months[selectedMonth].name} <span className="text-emerald-500 underline">Control</span>
+            {masterMonths[selectedMonth].name} <span className="text-emerald-500 underline">Control</span>
           </h1>
           <p className="text-[10px] font-bold text-slate-500 tracking-[0.3em] mt-2 uppercase">
-            ADMIN PANEL v5.5 | SORTED BY ID
+            ADMIN PANEL v6.0 | DYNAMIC AUTO MONTHS
           </p>
         </div>
         
@@ -198,6 +210,8 @@ const AdminAttendance = () => {
           <button onClick={downloadXLS} className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white px-5 py-3 rounded-2xl text-xs font-black transition-all">
             <Download size={18} /> EXCEL
           </button>
+          
+          {/* Dynamic Month Dropdown Integration */}
           <div className="bg-slate-900 border border-white/10 rounded-2xl px-4 flex items-center">
             <CalendarIcon size={16} className="text-emerald-500 mr-2" />
             <select
@@ -205,15 +219,15 @@ const AdminAttendance = () => {
               value={selectedMonth}
               onChange={(e) => setSelectedMonth(parseInt(e.target.value))}
             >
-              {months.map((m, i) => (
-                <option key={i} value={i} className="bg-slate-900">{m.name}</option>
+              {availableMonths.map((m) => (
+                <option key={m.index} value={m.index} className="bg-slate-900">{m.name}</option>
               ))}
             </select>
           </div>
         </div>
       </div>
 
-      {/* Search */}
+      {/* Search Input Box */}
       <div className="max-w-md">
         <div className="relative group">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-emerald-500 transition-colors" size={18} />
@@ -227,14 +241,14 @@ const AdminAttendance = () => {
         </div>
       </div>
 
-      {/* Table */}
+      {/* Grid Dashboard Table Grid */}
       <div className="bg-[#0a0f1c] rounded-[2.5rem] border border-white/5 overflow-hidden shadow-2xl">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-white/5 bg-white/[0.02]">
                 <th className="sticky left-0 z-30 bg-[#0a0f1c] px-8 py-8 text-[11px] font-black uppercase text-slate-400 min-w-[220px]">Student Details</th>
-                {Array.from({ length: months[selectedMonth].days }, (_, i) => (
+                {Array.from({ length: masterMonths[selectedMonth].days }, (_, i) => (
                   <th key={i} className={`px-2 py-4 text-center border-l border-white/5 min-w-[45px] ${new Date(currentYear, selectedMonth, i + 1).getDay() === 0 ? "bg-rose-500/10" : ""}`}>
                     <div className="text-xs font-black text-slate-300">{i + 1}</div>
                   </th>
@@ -262,7 +276,7 @@ const AdminAttendance = () => {
                       </div>
                     </td>
 
-                    {Array.from({ length: months[selectedMonth].days }, (_, i) => {
+                    {Array.from({ length: masterMonths[selectedMonth].days }, (_, i) => {
                       const status = student.attendance?.[currentYear]?.[selectedMonth]?.[i + 1];
                       const isSunday = new Date(currentYear, selectedMonth, i + 1).getDay() === 0;
 
@@ -293,7 +307,7 @@ const AdminAttendance = () => {
         </div>
       </div>
 
-      {/* Edit Modal */}
+      {/* Edit Modal Component */}
       {isModalOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/90 backdrop-blur-md">
           <div className="bg-[#0a0f1c] border border-white/10 rounded-[2rem] p-8 w-full max-w-md shadow-2xl">

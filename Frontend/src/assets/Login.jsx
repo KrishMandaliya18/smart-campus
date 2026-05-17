@@ -84,6 +84,8 @@ const Login = ({ forcedRole }) => {
 
       // Success Toast
       toast.success(`ACCESS GRANTED: WELCOME ${user.name.toUpperCase()}`, {
+                duration: 2000,
+
         style: { background: '#0f172a', color: '#22d3ee', border: '1px solid #22d3ee' },
         iconTheme: { primary: '#22d3ee', secondary: '#0f172a' }
       });
@@ -99,7 +101,7 @@ const Login = ({ forcedRole }) => {
         } else if (role === "hod") {
           navigate("/overview/hoddashboard/hod");
         }
-      }, 1500);
+      }, 2000);
 
     } catch (err) {
       console.error("DEBUG - Login Error Object:", err);

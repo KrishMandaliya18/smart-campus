@@ -89,7 +89,7 @@ const Signup = ({ forcedRole }) => {
 
       // Success Notification
       toast.success(`PROFILE CREATED! WELCOME ${user.name.toUpperCase()}`, {
-        duration: 5000,
+        duration: 2000,
         style: { background: '#0f172a', color: '#22d3ee', border: '1px solid #22d3ee' },
         iconTheme: { primary: '#22d3ee', secondary: '#0f172a' }
       });
