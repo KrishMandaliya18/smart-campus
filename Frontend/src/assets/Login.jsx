@@ -7,8 +7,8 @@ import {
   Loader2,
 } from "lucide-react";
 import { gsap } from "gsap";
-import axios from "axios"; // 1. Axios Import
-import toast, { Toaster } from "react-hot-toast"; // 2. Toast Import
+import axios from "axios"; 
+import toast, { Toaster } from "react-hot-toast"; 
 
 const Login = ({ forcedRole }) => {
   const [role, setRole] = useState(forcedRole || "student");
@@ -41,12 +41,10 @@ const Login = ({ forcedRole }) => {
       { scale: 1, opacity: 1, duration: 0.8 }
     );
   }, []);
-// --- Backend Integration Logic ---
   const handleLogin = async (e) => {
     e.preventDefault();
     setIsLoading(true);
 
-    // Frontend Basic Validation
     if (!formData.email.endsWith("@gmail.com")) {
       toast.error("INVALID NEURAL LINK: ONLY @GMAIL.COM ALLOWED", {
         style: { background: '#1e1b4b', color: '#f87171', border: '1px solid #f87171' }
@@ -56,7 +54,6 @@ const Login = ({ forcedRole }) => {
     }
 
     try {
-      // API call to Backend
       const response = await axios.post("/api/auth/login", {
         email: formData.email,
         password: formData.password,
@@ -66,23 +63,21 @@ const Login = ({ forcedRole }) => {
 
       const { token, user } = response.data;
 
-      // --- NEW LOGIC: Ek unified object banayein ---
       const userData = {
-        id: user.id, // Backend se user ID lena zaroori hai
+        id: user.id, 
         token: token,
         name: user.name,
-        email: user.email || formData.email, // Backend ya form se email
+        email: user.email || formData.email,
         role: user.role,
         universityId: user.universityId || formData.universityId || ""
       };
 
-      // --- SAVE TO SESSIONSTORAGE ---
-      // Hum 'userInfo' key use kar rahe hain kyunki FacultySettings.jsx isi ko dhoond raha hai
+      
       sessionStorage.setItem("token", token); 
-      localStorage.setItem("token", token); // Added for cross-tab persistence
+      localStorage.setItem("token", token); 
       sessionStorage.setItem("userInfo", JSON.stringify(userData));
 
-      // Success Toast
+     
       toast.success(`ACCESS GRANTED: WELCOME ${user.name.toUpperCase()}`, {
                 duration: 2000,
 
@@ -90,7 +85,7 @@ const Login = ({ forcedRole }) => {
         iconTheme: { primary: '#22d3ee', secondary: '#0f172a' }
       });
 
-      // --- REDIRECT LOGIC ---
+      
       setTimeout(() => {
         if (role === "student") {
           navigate("/overview/studentdashboard/dashboard");
@@ -105,7 +100,7 @@ const Login = ({ forcedRole }) => {
 
     } catch (err) {
       console.error("DEBUG - Login Error Object:", err);
-      // Construct a verbose error message
+     
       const errorMessage = 
         err.response?.data?.msg || 
         (typeof err.response?.data === 'string' && err.response.data.trim() !== "" ? err.response.data : 
@@ -123,14 +118,14 @@ const Login = ({ forcedRole }) => {
 
   return (
     <div className="h-screen w-full bg-[#020617] flex items-center justify-center p-6 overflow-hidden relative font-sans selection:bg-cyan-500">
-      {/* 3. Toaster Component for notifications */}
+      
       <Toaster position="top-right" reverseOrder={false} />
 
       <div
         ref={containerRef}
         className="w-full max-w-[1050px] grid md:grid-cols-2 bg-slate-900/40 backdrop-blur-3xl rounded-[48px] border border-white/10 overflow-hidden shadow-2xl z-10"
       >
-        {/* Left Side (Smart Campus Info) */}
+       
         <div className="hidden md:flex flex-col justify-center p-14 bg-gradient-to-br from-cyan-600/10 to-transparent">
           <div className="flex items-center gap-2 bg-cyan-500/10 w-fit px-3 py-1.5 rounded-full border border-cyan-500/20 mb-6">
             <span className="w-2 h-2 bg-cyan-400 rounded-full animate-ping" />
@@ -156,7 +151,7 @@ const Login = ({ forcedRole }) => {
           </div>
         </div>
 
-        {/* Right Side (Form) */}
+     
         <div className="p-10 md:p-14 bg-black/40 flex flex-col justify-center">
           <div className="flex justify-between items-center mb-10">
             <h2 className="text-4xl font-black text-white tracking-tighter uppercase italic">
@@ -165,7 +160,7 @@ const Login = ({ forcedRole }) => {
             <Link to="/signup" className="text-cyan-400 text-[11px] font-black tracking-widest uppercase underline underline-offset-8">Register</Link>
           </div>
 
-          {/* Role Switcher - Hidden if forcedRole is provided */}
+      
           {!forcedRole && (
             <div className="flex gap-1.5 mb-8 p-1.5 bg-white/5 rounded-2xl border border-white/10">
               {roles.map((r) => (
@@ -209,7 +204,7 @@ const Login = ({ forcedRole }) => {
               />
             )}
 
-            {/* Note: Enrollment number is usually used for registration, but kept for consistency if your backend requires it for login */}
+           
             {role === "student" && (
               <input
                 type="text"

@@ -10,8 +10,8 @@ exports.uploadAssignment = async (req, res) => {
             title: title || req.file.originalname,
             subject,
             fileName: req.file.originalname,
-            filePath: req.file.path.replace(/\\/g, "/"), // Windows path fix
-            uploadedBy: req.user ? req.user._id : null // Auth check
+            filePath: req.file.path.replace(/\\/g, "/"), 
+            uploadedBy: req.user ? req.user._id : null 
         });
 
         await newAssignment.save();
@@ -23,10 +23,11 @@ exports.uploadAssignment = async (req, res) => {
 
 exports.getAssignments = async (req, res) => {
     try {
-        const assignments = await Assignment.find().sort({ createdAt: -1 });
+        const assignments = await Assignment.find({}).sort({ createdAt: -1 });
+        
         res.status(200).json(assignments);
     } catch (error) {
-        res.status(500).json({ message: "Error fetching data", error });
+        res.status(500).json({ message: "Error fetching data", error: error.message });
     }
 };
 
@@ -34,7 +35,7 @@ exports.deleteAssignment = async (req, res) => {
     try {
         const doc = await Assignment.findByIdAndDelete(req.params.id);
         if (doc && fs.existsSync(doc.filePath)) {
-            fs.unlinkSync(doc.filePath); // File delete from server
+            fs.unlinkSync(doc.filePath); 
         }
         res.status(200).json({ message: "Deleted" });
     } catch (error) {

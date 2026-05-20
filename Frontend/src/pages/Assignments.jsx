@@ -38,13 +38,11 @@ const Assignments = () => {
     <div className="min-h-screen bg-[#020617] p-6 pt-8 text-slate-200 font-sans">
       <div className="max-w-3xl mx-auto">
         
-        {/* Header Section */}
         <header className="flex justify-between items-center mb-10">
           <h1 className="text-2xl font-black text-white italic uppercase tracking-tighter">
             Student <span className="text-indigo-500">Portal</span>
           </h1>
           
-          {/* Tabs: Updated font size to text-sm */}
           <div className="flex gap-2 bg-slate-900/80 p-1.5 rounded-xl border border-white/10">
             {['Assignments', 'Time Table'].map((tab) => (
               <button 
@@ -62,7 +60,6 @@ const Assignments = () => {
           </div>
         </header>
 
-        {/* Content Area */}
         <div className="space-y-4">
           {loading ? (
             <div className="flex flex-col items-center py-20 text-slate-500">
@@ -73,16 +70,13 @@ const Assignments = () => {
             filtered.map((t) => (
               <div key={t._id} className="bg-slate-900/60 border border-white/10 p-5 rounded-2xl flex items-center justify-between group hover:border-indigo-500/50 transition-all backdrop-blur-md">
                 <div className="flex items-center gap-5">
-                  {/* Icon size increased */}
                   <div className="p-4 bg-indigo-500/10 rounded-2xl text-indigo-400 group-hover:bg-indigo-500/20 transition-colors">
                     <FileText size={24} />
                   </div>
                   <div>
-                    {/* Title size changed to text-base (Standard) */}
                     <h3 className="text-white font-bold text-base uppercase leading-tight tracking-wide">
                       {t.title}
                     </h3>
-                    {/* Date size changed to text-[10px] for readability */}
                     <p className="text-[10px] text-slate-400 tracking-wider mt-1.5 uppercase font-medium">
                       {new Date(t.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} | {new Date(t.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </p>

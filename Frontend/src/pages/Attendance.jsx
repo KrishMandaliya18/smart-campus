@@ -39,12 +39,11 @@ const Attendance = () => {
           const currentUIIndex = monthNames.indexOf(selectedMonth.split(' ')[0]);
           const currentYear = parseInt(selectedMonth.split(' ')[1]);
 
-          // UPDATE: Sirf wahi data rakho jo Present ya Absent ho
           const filteredData = res.data.data
             .filter(log => 
               log.month === currentUIIndex && 
               log.year === currentYear && 
-              (log.status === "Present" || log.status === "Absent") // Status check added
+              (log.status === "Present" || log.status === "Absent") 
             )
             .map(log => ({ ...log, method: "System Record" }))
             .sort((a, b) => b.day - a.day);
@@ -73,7 +72,6 @@ const Attendance = () => {
 
         if (parseInt(data.month) === currentUIIndex && parseInt(data.year) === currentYear) {
           setAttendanceLogs((prevLogs) => {
-            // UPDATE: Agar naya status Present/Absent nahi hai, toh purani entry delete kar do
             if (data.status !== "Present" && data.status !== "Absent") {
                 return prevLogs.filter(log => log.day !== parseInt(data.day));
             }
@@ -112,7 +110,6 @@ const Attendance = () => {
     <div className="bg-[#0b1120] min-h-screen p-4 md:p-8 text-slate-200 font-sans">
       <div className="max-w-5xl mx-auto">
         
-        {/* Header Section */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
           <div>
             <h1 className="text-3xl font-bold text-white tracking-tight">Attendance Dashboard</h1>
@@ -134,7 +131,6 @@ const Attendance = () => {
           </div>
         </div>
 
-        {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           <div className="bg-[#1e293b] p-6 rounded-2xl flex flex-col items-center justify-center border border-slate-800 shadow-lg">
             <div className="relative w-24 h-24 mb-3">
@@ -177,7 +173,6 @@ const Attendance = () => {
           </div>
         </div>
 
-        {/* Monthly Logs Table */}
         <div className="bg-[#1e293b] rounded-3xl border border-slate-800 overflow-hidden shadow-2xl">
           <div className="p-6 bg-[#243147]/50 border-b border-slate-800 flex justify-between items-center">
             <h3 className="font-bold text-lg text-white">Attendance Logs for {selectedMonth.split(' ')[0]}</h3>

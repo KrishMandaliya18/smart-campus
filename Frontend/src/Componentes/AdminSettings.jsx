@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { User, Mail, Save, Edit2, X, Trash2, Lock } from 'lucide-react';
 import axios from 'axios';
-// 1. Toastify Imports
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
@@ -69,7 +68,6 @@ const AdminSettings = () => {
       
       window.dispatchEvent(new Event('profileUpdated'));
 
-      // 2. Success Toast
       toast.success("Profile Updated Successfully!", {
         theme: "dark",
         position: "top-right"
@@ -84,7 +82,6 @@ const AdminSettings = () => {
       });
 
     } catch (error) {
-      // 3. Error Toast
       toast.error(error.response?.data?.message || "Update failed", {
         theme: "dark"
       });
@@ -93,8 +90,7 @@ const AdminSettings = () => {
 
   const handleCancel = () => {
     setIsEditing(false);
-    // Instead of reload, we just reset editing state. 
-    // You could also re-fetch data here if needed.
+    
   };
 
   const handleLogout = async () => {
@@ -108,7 +104,6 @@ const AdminSettings = () => {
         const userData = JSON.parse(storedInfo);
         const token = sessionStorage.getItem("token");
 
-        // 4. Info Toast for Logout
         toast.info("Logging out...", { theme: "dark", autoClose: 1000 });
 
         await axios.post("/api/auth/logout", 
@@ -130,7 +125,6 @@ const AdminSettings = () => {
 
   return (
     <div className="max-w-2xl space-y-8 p-6">
-      {/* 5. Toast Container */}
       <ToastContainer pauseOnFocusLoss={false} pauseOnHover={false} />
 
       <div className="flex items-center justify-between">

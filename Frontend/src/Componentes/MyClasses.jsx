@@ -162,7 +162,6 @@ const MyClasses = () => {
     }
   };
 
-  // --- UPDATED SORTING LOGIC ---
   const filteredStudents = students
     .filter(s => 
       s.name?.toLowerCase().includes(searchTerm.toLowerCase()) || 
@@ -178,7 +177,6 @@ const MyClasses = () => {
     <div className="p-4 md:p-10 bg-[#0a0c10] text-white min-h-screen font-sans">
       <ToastContainer position="bottom-right" theme="dark" />
       
-      {/* Header Section */}
       <div className="flex flex-col md:flex-row justify-between items-center gap-6 mb-12">
         <div>
           <h2 className="text-3xl font-black uppercase tracking-tighter italic flex items-center gap-3">
@@ -208,7 +206,6 @@ const MyClasses = () => {
         </div>
       </div>
 
-      {/* Table Section */}
       <div className="bg-slate-900/20 border border-white/5 rounded-[2rem] overflow-hidden shadow-2xl">
         <table className="w-full text-left border-collapse">
           <thead>
@@ -255,7 +252,6 @@ const MyClasses = () => {
         )}
       </div>
 
-      {/* Modal Section */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
           <div className="bg-[#0f1218] border border-white/10 w-full max-w-md rounded-[2.5rem] p-8 shadow-2xl relative">

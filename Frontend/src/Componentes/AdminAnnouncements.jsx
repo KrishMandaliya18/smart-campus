@@ -4,7 +4,6 @@ import {
   GraduationCap, Trophy, FileText, AlertCircle, Info 
 } from 'lucide-react'; 
 import axios from 'axios';
-// 1. Toastify Imports
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
@@ -56,14 +55,12 @@ const AdminAnnouncements = () => {
       setLoading(true);
       await axios.post("/api/notices/add", { title, content: inputText, category }, authConfig);
       setInputText(""); setTitle(""); fetchAnnouncements();
-      // 2. Success Toast
       toast.success("Announcement Posted Successfully!", { theme: "dark" });
     } catch (err) { 
         toast.error("Failed to post announcement."); 
     } finally { setLoading(false); }
   };
 
-  // 3. Custom Delete Confirmation Toast
   const confirmDelete = (id) => {
     toast.warn(
       ({ closeToast }) => (
@@ -112,10 +109,8 @@ const AdminAnnouncements = () => {
 
   return (
     <div className="max-w-5xl space-y-6 mx-auto p-4 font-sans">
-      {/* 4. Toast Container */}
       <ToastContainer position="bottom-right" />
 
-      {/* Create Announcement Section */}
       <div className="bg-[#0f172a]/60 p-6 rounded-[2.5rem] border border-emerald-500/20 shadow-xl space-y-4">
         <h3 className="text-sm font-black text-white mb-4 flex items-center gap-2 uppercase tracking-widest">
           <Megaphone size={20} className="text-emerald-500" /> Create Announcement
@@ -156,7 +151,6 @@ const AdminAnnouncements = () => {
         </div>
       </div>
 
-      {/* Feed Section */}
       <div className="space-y-4">
         <h4 className="font-black text-slate-500 text-[10px] uppercase tracking-[0.3em] px-3 flex items-center gap-2">
           <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></div> Recent Feed
@@ -188,7 +182,6 @@ const AdminAnnouncements = () => {
                 <div className="flex gap-2 mt-4 md:mt-0">
                   <button onClick={() => setViewingNotice(item)} className="p-2.5 bg-slate-900 text-slate-500 hover:text-emerald-400 rounded-xl border border-white/5"><Eye size={16} /></button>
                   <button onClick={() => { setIsEditing(item._id); setEditData(item); }} className="p-2.5 bg-slate-900 text-slate-500 hover:text-emerald-400 rounded-xl border border-white/5"><Edit3 size={16} /></button>
-                  {/* Updated to confirmDelete */}
                   <button onClick={() => confirmDelete(item._id)} className="p-2.5 bg-slate-900 text-slate-500 hover:text-rose-500 rounded-xl border border-white/5"><Trash2 size={16} /></button>
                 </div>
               </div>
@@ -197,7 +190,6 @@ const AdminAnnouncements = () => {
         </div>
       </div>
 
-      {/* Modal View/Edit */}
       {(viewingNotice || isEditing) && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm">
           <div className="bg-[#0f172a] border border-white/10 w-full max-w-xl rounded-[2.5rem] p-8 relative">

@@ -7,6 +7,7 @@ const Header = ({ setIsOpen }) => {
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [studentName, setStudentName] = useState('Student'); 
   const [studentRole, setStudentRole] = useState('User');
+  const [uploadedImage, setUploadedImage] = useState(null); // Local storage upload path tracker state
   const navigate = useNavigate();
   const menuRef = useRef(null);
 
@@ -17,21 +18,36 @@ const Header = ({ setIsOpen }) => {
     const storedUserInfo = sessionStorage.getItem('userInfo');
     const parsedUser = storedUserInfo ? JSON.parse(storedUserInfo) : null;
 
+    let currentEnrollment = "default";
+
     if (directName) {
       setStudentName(directName);
       setStudentRole(directRole || 'Student');
     } else if (parsedUser) {
       setStudentName(parsedUser.fullname || parsedUser.name || 'Student');
       setStudentRole(parsedUser.role || 'Student');
+      // Sync dynamic user account enrollment keys for specific target snapshot checks
+      currentEnrollment = parsedUser.enrollment || parsedUser.universityId || "default";
+    }
+
+    // 🔥 CRITICAL SYNC LOGIC: Check if user profile snap exists in LocalStorage base64 frame mapping
+    const savedImage = localStorage.getItem(`profileImage_${currentEnrollment}`);
+    if (savedImage) {
+      setUploadedImage(savedImage);
+    } else {
+      setUploadedImage(null); // Fallback to ui-avatars default text grid circle
     }
   };
 
   useEffect(() => {
     loadUserData();
 
+    // Custom window listener trigger node matching localized state tracking routines
     window.addEventListener('profileUpdated', loadUserData);
-    
     window.addEventListener('storage', loadUserData);
+
+    // Watcher logic interval routine node checking cross-modal changes directly across components
+    const crossComponentInterval = setInterval(loadUserData, 1500);
 
     const handleClickOutside = (event) => {
       if (menuRef.current && !menuRef.current.contains(event.target)) {
@@ -45,37 +61,37 @@ const Header = ({ setIsOpen }) => {
       window.removeEventListener('profileUpdated', loadUserData);
       window.removeEventListener('storage', loadUserData);
       document.removeEventListener('mousedown', handleClickOutside);
+      clearInterval(crossComponentInterval);
     };
   }, []);
 
- const avatarUrl = `https://ui-avatars.com/api/?name=${studentName}&background=6366f1&color=fff&bold=true`;
+  // Standard static base text initials avatar backup logic
+  const defaultAvatarUrl = `https://ui-avatars.com/api/?name=${studentName}&background=6366f1&color=fff&bold=true`;
 
- const handleLogout = async () => {
-      try {
-          const storedInfo = sessionStorage.getItem("userInfo");
-          if (!storedInfo) {
-              window.location.href = "/login";
-              return;
-          }
-  
-          const userData = JSON.parse(storedInfo);
-          const token = sessionStorage.getItem("token");
-  
-         
-          await axios.post("/api/auth/logout", 
-              { userId: userData.id }, 
-              { headers: { Authorization: `Bearer ${token}` } }
-          );
-  
-          sessionStorage.clear();
-          window.location.href = "/login";
-      } catch (error) {
-          console.error("Logout failed", error);
-          sessionStorage.clear();
-          window.location.href = "/login";
-      }
+  const handleLogout = async () => {
+    try {
+        const storedInfo = sessionStorage.getItem("userInfo");
+        if (!storedInfo) {
+            window.location.href = "/login";
+            return;
+        }
+
+        const userData = JSON.parse(storedInfo);
+        const token = sessionStorage.getItem("token");
+
+        await axios.post("/api/auth/logout", 
+            { userId: userData.id }, 
+            { headers: { Authorization: `Bearer ${token}` } }
+        );
+
+        sessionStorage.clear();
+        window.location.href = "/login";
+    } catch (error) {
+        console.error("Logout failed", error);
+        sessionStorage.clear();
+        window.location.href = "/login";
+    }
   };
- 
 
   return (
     <header className="h-20 shrink-0 px-6 lg:px-10 flex items-center justify-between sticky top-0 bg-[#020617] z-50 border-b border-white/5">
@@ -91,14 +107,17 @@ const Header = ({ setIsOpen }) => {
       </div>
 
       <div className="flex items-center gap-4 lg:gap-6">
-        
-
         <div className="relative" ref={menuRef}>
           <div 
             onClick={() => setShowProfileMenu(!showProfileMenu)} 
             className="flex items-center gap-3 bg-slate-900/50 p-1 lg:p-1.5 lg:pr-5 rounded-2xl border border-white/5 hover:border-indigo-500/50 transition-all cursor-pointer"
           >
-            <img src={avatarUrl} className=" w-8 h-8 lg:w-10 lg:h-10 rounded-xl" alt="profile" />
+            {/* 🔥 INTERCEPTING RENDERING FRAME LOGIC HERE */}
+            {uploadedImage ? (
+              <img src={uploadedImage} className="w-8 h-8 lg:w-10 lg:h-10 rounded-xl object-cover border border-white/10 shadow-inner" alt="profile snapshot" />
+            ) : (
+              <img src={defaultAvatarUrl} className="w-8 h-8 lg:w-10 lg:h-10 rounded-xl" alt="profile fallback initial letters" />
+            )}
             
             <div className="hidden md:block">
               <p className="text-xs font-black text-white uppercase tracking-widest leading-none">

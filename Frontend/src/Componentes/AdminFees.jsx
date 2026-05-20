@@ -25,7 +25,6 @@ import { toast } from 'react-hot-toast';
 const AdminFees = () => {
   const navigate = useNavigate();
   
-  // Helper for authentication
   const getAuthHeaders = () => {
     const token = sessionStorage.getItem('token') || localStorage.getItem('token');
     return token ? { Authorization: `Bearer ${token}` } : {};
@@ -40,8 +39,7 @@ const AdminFees = () => {
   const [studentStatusList, setStudentStatusList] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Setup axios interceptor for token
-  // Global interceptor is now in main.jsx
+
 
   const fetchAllData = async () => {
     try {
@@ -128,7 +126,6 @@ const AdminFees = () => {
 
   return (
     <div className="max-w-7xl mx-auto space-y-10 pb-20 px-4">
-      {/* Header & Stats */}
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-6">
         <div>
           <h2 className="text-4xl font-black text-white tracking-tighter flex items-center gap-4">
@@ -161,7 +158,6 @@ const AdminFees = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-        {/* Create Fee Form */}
         <div className="lg:col-span-1">
           <motion.div 
             initial={{ opacity: 0, x: -20 }}
@@ -245,7 +241,6 @@ const AdminFees = () => {
           </motion.div>
         </div>
 
-        {/* Fees List */}
         <div className="lg:col-span-2 space-y-6">
           <h3 className="text-sm font-black text-slate-500 uppercase tracking-[0.4em] ml-2 flex items-center gap-3">
             <TrendingUp size={16} /> Active Fee Registries
@@ -305,7 +300,6 @@ const AdminFees = () => {
         </div>
       </div>
 
-      {/* Student Status Modal */}
       <AnimatePresence>
         {selectedFeeForStatus && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/90 backdrop-blur-xl">

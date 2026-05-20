@@ -10,7 +10,7 @@ const Fees = () => {
   const [processing, setProcessing] = useState(false);
   const [selectedFee, setSelectedFee] = useState(null);
 
-  // Helper for authentication
+  
   const getAuthHeaders = () => {
     const token = sessionStorage.getItem('token') || localStorage.getItem('token');
     return token ? { Authorization: `Bearer ${token}` } : {};
@@ -39,14 +39,12 @@ const Fees = () => {
       alert("CONTACTING SERVER... PLEASE WAIT");
       setProcessing(true);
       
-      // Step 1: Create Razorpay order from backend (Using absolute URL for debugging)
       const orderRes = await axios.post("http://localhost:3000/api/fees/razorpay/create-order", {
         feeId: fee._id
       }, { headers: getAuthHeaders() });
 
       const { orderId, amount, currency, key } = orderRes.data;
 
-      // Step 2: Open Razorpay checkout
       const options = {
         key: key,
         amount: amount,
@@ -61,7 +59,6 @@ const Fees = () => {
         },
         handler: async (response) => {
           try {
-            // Step 3: Verify payment on backend
             const verifyRes = await axios.post("/api/fees/razorpay/verify-payment", {
               razorpayOrderId: response.razorpay_order_id,
               razorpayPaymentId: response.razorpay_payment_id,
@@ -75,7 +72,7 @@ const Fees = () => {
             });
 
             setSelectedFee(null);
-            fetchFees(); // Refresh fees list
+            fetchFees();
           } catch (err) {
             toast.error("PAYMENT VERIFICATION FAILED");
             console.error(err);
@@ -209,7 +206,7 @@ const Fees = () => {
         </div>
       </div>
 
-      {/* Fees Grid */}
+      
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {fees.map((fee) => {
           const isPaid = fee.paymentStatus === 'paid';
@@ -224,14 +221,14 @@ const Fees = () => {
                 isPaid ? 'border-emerald-500/20' : 'border-white/5'
               } shadow-2xl relative overflow-hidden group`}
             >
-              {/* Paid Badge */}
+              
               {isPaid && (
                 <div className="absolute top-0 right-0 p-4">
                   <CheckCircle2 size={28} className="text-emerald-500 animate-pulse" />
                 </div>
               )}
 
-              {/* Fee Details */}
+             
               <div className="space-y-6">
                 <div>
                   <span className="text-[10px] font-black text-cyan-500 uppercase tracking-[0.2em]">
@@ -248,7 +245,7 @@ const Fees = () => {
                   </p>
                 )}
 
-                {/* Amount */}
+               
                 <div className="flex items-baseline gap-1">
                   <span className="text-4xl font-black text-white">₹{fee.amount}</span>
                   <span className="text-[10px] text-slate-500 font-bold">AMOUNT DUE</span>
@@ -260,7 +257,7 @@ const Fees = () => {
                   DUE: {new Date(fee.dueDate).toLocaleDateString()}
                 </div>
 
-                {/* Status Button */}
+                
                 {isPaid ? (
                   <div className="flex gap-2">
                     <div className="flex-1 py-4 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl flex items-center justify-center gap-2 text-emerald-500 font-black text-[10px] uppercase tracking-widest">
@@ -289,7 +286,6 @@ const Fees = () => {
           );
         })}
 
-        {/* Empty State */}
         {fees.length === 0 && (
           <div className="col-span-full bg-slate-900/50 p-20 rounded-[2.5rem] border border-dashed border-white/10 text-center">
             <AlertCircle size={40} className="mx-auto text-slate-700 mb-4" />
@@ -300,7 +296,7 @@ const Fees = () => {
         )}
       </div>
 
-      {/* Razorpay Payment Modal Info */}
+      
       <AnimatePresence>
         {selectedFee && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/90 backdrop-blur-md">
@@ -362,7 +358,6 @@ const Fees = () => {
         )}
       </AnimatePresence>
 
-      {/* Load Razorpay Script */}
       <script src="https://checkout.razorpay.com/v1/checkout.js" />
     </div>
   );

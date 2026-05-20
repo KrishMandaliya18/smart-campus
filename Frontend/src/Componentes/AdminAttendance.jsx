@@ -12,16 +12,13 @@ import axios from "axios";
 
 const AdminAttendance = () => {
   const [searchTerm, setSearchTerm] = useState("");
-  // Current month active layer default setting
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth());
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingStudent, setEditingStudent] = useState(null);
   const [formData, setFormData] = useState({ id: "", name: "" });
   const [loading, setLoading] = useState(true);
   
-  const currentYear = new Date().getFullYear(); // Dynamic Current Year Tracking
-
-  // Base calendar settings
+  const currentYear = new Date().getFullYear(); 
   const masterMonths = [
     { name: "January", days: 31 }, { name: "February", days: (currentYear % 4 === 0 ? 29 : 28) },
     { name: "March", days: 31 }, { name: "April", days: 30 },
@@ -31,13 +28,12 @@ const AdminAttendance = () => {
     { name: "November", days: 30 }, { name: "December", days: 31 },
   ];
 
-  // --- NEW: DYNAMIC MONTH FILTER LOGIC ---
-  // Yeh system current live date nikalega aur dropdown me sirf vahi mahine dega jo aa chuke hain ya chal rahe hain
+  
   const availableMonths = useMemo(() => {
-    const currentLiveMonth = new Date().getMonth(); // 0 = Jan, 1 = Feb etc.
+    const currentLiveMonth = new Date().getMonth(); 
     return masterMonths
-      .map((m, index) => ({ ...m, index })) // Track original month index sequence
-      .filter(m => m.index <= currentLiveMonth); // Future months automatic hidden layers
+      .map((m, index) => ({ ...m, index })) 
+      .filter(m => m.index <= currentLiveMonth); 
   }, [currentYear]);
 
   const [students, setStudents] = useState([]);
@@ -137,7 +133,6 @@ const AdminAttendance = () => {
     const today = new Date().getDate();
     const currentLiveMonth = new Date().getMonth();
 
-    // Check layer to ensure admin is marking attendance for the actual running month
     if (selectedMonth !== currentLiveMonth) {
       alert("Aap batch attendance sirf chal rahe (Current Live) mahine me hi mark kar sakte hain!");
       return;
@@ -192,7 +187,6 @@ const AdminAttendance = () => {
 
   return (
     <div className="space-y-8 p-6 md:p-10 bg-[#020617] min-h-screen text-slate-200">
-      {/* Header */}
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
         <div>
           <h1 className="text-4xl font-black tracking-tighter text-white uppercase italic">
@@ -211,7 +205,6 @@ const AdminAttendance = () => {
             <Download size={18} /> EXCEL
           </button>
           
-          {/* Dynamic Month Dropdown Integration */}
           <div className="bg-slate-900 border border-white/10 rounded-2xl px-4 flex items-center">
             <CalendarIcon size={16} className="text-emerald-500 mr-2" />
             <select
@@ -227,7 +220,6 @@ const AdminAttendance = () => {
         </div>
       </div>
 
-      {/* Search Input Box */}
       <div className="max-w-md">
         <div className="relative group">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-emerald-500 transition-colors" size={18} />
@@ -241,7 +233,6 @@ const AdminAttendance = () => {
         </div>
       </div>
 
-      {/* Grid Dashboard Table Grid */}
       <div className="bg-[#0a0f1c] rounded-[2.5rem] border border-white/5 overflow-hidden shadow-2xl">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
@@ -307,7 +298,6 @@ const AdminAttendance = () => {
         </div>
       </div>
 
-      {/* Edit Modal Component */}
       {isModalOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/90 backdrop-blur-md">
           <div className="bg-[#0a0f1c] border border-white/10 rounded-[2rem] p-8 w-full max-w-md shadow-2xl">

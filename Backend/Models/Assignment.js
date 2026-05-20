@@ -7,6 +7,7 @@ const assignmentSchema = new mongoose.Schema({
     filePath: { type: String, required: true }, // Server par kahan save hai
     uploadedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }, // Admin ID
     createdAt: { type: Date, default: Date.now },
+
 }, {
     timestamps: true
     }
