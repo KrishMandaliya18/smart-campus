@@ -25,27 +25,9 @@ import AdminFees from "./Componentes/AdminFees";
 
 function App() {
 
-//  useEffect(() => {
-//   const handleTabClose = () => {
-//     const storedInfo = sessionStorage.getItem("userInfo");
-//     if (storedInfo) {
-//       const userData = JSON.parse(storedInfo);
-//       const url = "/api/auth/force-logout";
-      
 
-//       const heartbeat = setInterval(() => {
-//         axios.post("/api/auth/heartbeat", { userId: userInfo.id })
-//              .catch(e => console.log("Heartbeat failed"));
-//     }, 300000);
-//       // Ye method browser close hote waqt bhi request bhej deta hai
-//       const blob = new Blob([JSON.stringify({ userId: userData.id })], { type: 'application/json' });
-//       navigator.sendBeacon(url, blob);
-//     }
-//   };
 
-//   window.addEventListener('beforeunload', handleTabClose);
-//   return () => window.removeEventListener('beforeunload', handleTabClose);
-// }, []);
+
   return (
     <>
     <Toaster position="top-right" reverseOrder={false} />

@@ -1,7 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../Models/User');
 
-// 1. Pehla Middleware: Sirf check karega ki user Login hai ya nahi
 const protect = async (req, res, next) => {
   let token;
 
@@ -17,7 +16,6 @@ const protect = async (req, res, next) => {
       const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret');
       console.log("DEBUG: Token decoded:", decoded);
       
-      // Yahan hum user ka pura data (including role) req.user mein save kar rahe hain
       req.user = await User.findById(decoded.id).select('-password');
       console.log("DEBUG: User found:", req.user ? req.user.email : "NONE");
       
@@ -37,11 +35,9 @@ const protect = async (req, res, next) => {
   }
 };
 
-// 2. Dusra Middleware: Check karega ki kya login user "Admin" hai?
 const isAdmin = (req, res, next) => {
-  // protect middleware ne req.user set kar diya hai, ab hum uska role check karenge
   if (req.user && req.user.role === 'admin') {
-    next(); // Agar admin hai toh permission de do
+    next(); 
   } else {
     res.status(403).json({ message: 'Access Denied: Only Admins are allowed here' });
   }
@@ -55,5 +51,5 @@ const isStaff = (req, res, next) => {
   }
 };
 
-// Dono ko export karein
+
 module.exports = { protect, isAdmin, isStaff };

@@ -12,7 +12,7 @@ const noticeSchema = new mongoose.Schema({
     required: true
   },
   category: {
-    type: String, // Jaise: 'EXAM', 'EVENT', 'GENERAL', 'FEES_PENDING', 'ACADEMIC'
+    type: String, 
     default: 'GENERAL'
   },
   senderRole: {

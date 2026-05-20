@@ -46,7 +46,7 @@ router.get('/admin/stats', protect, isAdmin, getPaymentStats);
 // Admin: Get status of all students for a specific fee
 router.get('/admin/fee-status/:feeId', protect, isAdmin, getFeeStudentStatus);
 
-// Admin: Delete a fee structure
+
 router.delete('/admin/delete/:id', protect, isAdmin, deleteFee);
 
 module.exports = router;

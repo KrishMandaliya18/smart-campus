@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { User, Mail, Save, Edit2, X, Trash2, Lock } from 'lucide-react';
 import axios from 'axios';
-// 1. Toastify Imports
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
@@ -70,7 +69,6 @@ const Settings = () => {
       
       window.dispatchEvent(new Event('profileUpdated'));
       
-      // 2. Success Toast
       toast.success("Display name updated!", {
         position: "top-right",
         theme: "dark",
@@ -79,7 +77,6 @@ const Settings = () => {
 
       setIsEditing(false);
     } catch (error) {
-      // 3. Error Toast
       toast.error(error.response?.data?.message || "Update failed", {
         theme: "dark"
       });
@@ -88,7 +85,6 @@ const Settings = () => {
 
   const handleCancel = () => {
     setIsEditing(false);
-    // Reloading to reset any unsaved input changes
     window.location.reload(); 
   };
 
@@ -103,7 +99,6 @@ const Settings = () => {
          const userData = JSON.parse(storedInfo);
          const token = sessionStorage.getItem("token");
  
-         // 4. Logout Toast
          toast.info("Logging out...", { theme: "dark", autoClose: 1000 });
         
          await axios.post("/api/auth/logout", 

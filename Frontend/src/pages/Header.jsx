@@ -7,7 +7,7 @@ const Header = ({ setIsOpen }) => {
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [studentName, setStudentName] = useState('Student'); 
   const [studentRole, setStudentRole] = useState('User');
-  const [uploadedImage, setUploadedImage] = useState(null); // Local storage upload path tracker state
+  const [uploadedImage, setUploadedImage] = useState(null); 
   const navigate = useNavigate();
   const menuRef = useRef(null);
 
@@ -26,27 +26,24 @@ const Header = ({ setIsOpen }) => {
     } else if (parsedUser) {
       setStudentName(parsedUser.fullname || parsedUser.name || 'Student');
       setStudentRole(parsedUser.role || 'Student');
-      // Sync dynamic user account enrollment keys for specific target snapshot checks
       currentEnrollment = parsedUser.enrollment || parsedUser.universityId || "default";
     }
 
-    // 🔥 CRITICAL SYNC LOGIC: Check if user profile snap exists in LocalStorage base64 frame mapping
     const savedImage = localStorage.getItem(`profileImage_${currentEnrollment}`);
     if (savedImage) {
       setUploadedImage(savedImage);
     } else {
-      setUploadedImage(null); // Fallback to ui-avatars default text grid circle
+      setUploadedImage(null);
     }
   };
 
   useEffect(() => {
     loadUserData();
 
-    // Custom window listener trigger node matching localized state tracking routines
     window.addEventListener('profileUpdated', loadUserData);
     window.addEventListener('storage', loadUserData);
 
-    // Watcher logic interval routine node checking cross-modal changes directly across components
+   
     const crossComponentInterval = setInterval(loadUserData, 1500);
 
     const handleClickOutside = (event) => {
@@ -65,7 +62,7 @@ const Header = ({ setIsOpen }) => {
     };
   }, []);
 
-  // Standard static base text initials avatar backup logic
+ 
   const defaultAvatarUrl = `https://ui-avatars.com/api/?name=${studentName}&background=6366f1&color=fff&bold=true`;
 
   const handleLogout = async () => {
@@ -112,7 +109,7 @@ const Header = ({ setIsOpen }) => {
             onClick={() => setShowProfileMenu(!showProfileMenu)} 
             className="flex items-center gap-3 bg-slate-900/50 p-1 lg:p-1.5 lg:pr-5 rounded-2xl border border-white/5 hover:border-indigo-500/50 transition-all cursor-pointer"
           >
-            {/* 🔥 INTERCEPTING RENDERING FRAME LOGIC HERE */}
+         
             {uploadedImage ? (
               <img src={uploadedImage} className="w-8 h-8 lg:w-10 lg:h-10 rounded-xl object-cover border border-white/10 shadow-inner" alt="profile snapshot" />
             ) : (

@@ -6,7 +6,6 @@ import { BrowserRouter } from 'react-router-dom'
 
 import axios from 'axios';
 
-// Set up global axios interceptor for authentication
 axios.interceptors.request.use(
   (config) => {
     const token = sessionStorage.getItem('token') || localStorage.getItem('token');

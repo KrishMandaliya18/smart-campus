@@ -16,17 +16,15 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 const http = require('http');
 const { Server } = require('socket.io');
 
-// 3. Socket.io Setup
-// const io = require('socket.io')(server, { cors: { origin: "*" } });
+
 const server = http.createServer(app);
 const io = new Server(server, {
     cors: {
-        origin: "http://localhost:5173", // Aapka frontend URL (Vite ka default 5173 hota hai)
+        origin: "http://localhost:5173", 
         methods: ["GET", "POST"]
     }
 });
 
-// 4. Global variable taaki controller se access kar sakein
 global.io = io;
 
 io.on('connection', (socket) => {
@@ -35,17 +33,15 @@ io.on('connection', (socket) => {
 
 
 app.set('socketio', io);
-// Routes
+
 app.use('/api/auth', authRoutes);
 app.use('/api/attendance', attendanceRoutes);
 
 app.use('/api/notices', NoticeRoutes);
 
 
-// Is line ko add karein taaki file download ho sake
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// Routes register karein
 app.use('/api/assignments', require('./Routes/AssignmentRoutes'));
 app.use('/api/fees', require('./Routes/FeeRoute'));
 

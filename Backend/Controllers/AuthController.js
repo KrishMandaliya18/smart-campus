@@ -1,6 +1,6 @@
 const User = require('../Models/User'); 
 const bcrypt = require('bcryptjs');
-const Attendance = require('../Models/Attendance'); // <--- Yeh line add karein
+const Attendance = require('../Models/Attendance'); 
 const jwt = require('jsonwebtoken');
 
 
@@ -9,13 +9,11 @@ exports.signup = async (req, res) => {
     try {
         const { name, email, password, role, enrollmentNumber, secretKey } = req.body;
 
-        // 1. Check if user already exists
         let user = await User.findOne({ email });
         if (user) return res.status(400).json({ msg: "User already exists" });
 
         let universityId;
 
-        // 2. Role-based Logic
         if (role === 'admin') {
             if (!secretKey || secretKey.trim() !== process.env.ADMIN_SECRET) {
                 console.log("DEBUG: Admin Secret Check Failed", { received: secretKey, expected: process.env.ADMIN_SECRET });
@@ -33,41 +31,37 @@ exports.signup = async (req, res) => {
             }
             universityId = `TCH-${Math.floor(1000 + Math.random() * 9000)}`;
         } else {
-            // Student validation: Enrollment Number must be present
             if (!enrollmentNumber || enrollmentNumber.trim() === "") {
                 return res.status(400).json({ msg: "Enrollment Number is required for Students" });
             }
             universityId = enrollmentNumber;
         }
 
-        // 3. Double check for unique universityId in DB
         const existingId = await User.findOne({ universityId });
         if (existingId) {
             return res.status(400).json({ msg: "This Enrollment Number is already registered" });
         }
 
-        // 4. Hash Password
         const salt = await bcrypt.genSalt(10);
         const hashedPassword = await bcrypt.hash(password, salt);
 
-        // 5. Save User
+        
         user = new User({
             name,
             email,
             password: hashedPassword,
             role,
             universityId,
-            isLoggedIn: true, // Naya user signup hote hi active dikhega
+            isLoggedIn: true, 
             lastActiveAt: new Date()
         });
 
         await user.save();
 
-        // Real-time update for dashboard
+        
         if (global.io) {
             global.io.emit('statusChanged', { userId: user._id, isLoggedIn: true });
         }
-        // 6. Token Generation
         const token = jwt.sign(
             { id: user._id, role: user.role },
             process.env.JWT_SECRET || 'secret',
@@ -83,7 +77,7 @@ exports.signup = async (req, res) => {
                 role: user.role,
                 email: user.email,
                 universityId: user.universityId,
-                isLoggedIn: true // Response mein bhi bhej rahe hain
+                isLoggedIn: true 
             }
         });
 
@@ -93,10 +87,9 @@ exports.signup = async (req, res) => {
     }
 };
 
-// Express route
 exports.getStudents = async (req, res) => {
     try {
-        // Sirf unhe fetch karein jinka role 'student' hai
+        
         const students = await User.find({ role: 'student' }).select('-password');
         res.json(students);
     } catch (err) {
@@ -108,10 +101,8 @@ exports.login = async (req, res) => {
     try {
         const { email, password, role } = req.body;
 
-        // Step 1: Role ko lowercase karein taaki DB se match ho (ADMIN -> admin)
         const normalizedRole = role.toLowerCase(); 
 
-        // Step 2: User ko email aur lowercase role se dhoondhein
         const user = await User.findOne({ email, role: normalizedRole });
         
         if (!user) {
@@ -119,9 +110,7 @@ exports.login = async (req, res) => {
         }
 
 
-//         if (user.isLoggedIn === true) {
-//     return res.status(400).json({ msg: "User already logged in on another device/tab." });
-// }
+
 
 if (user.isLoggedIn) {
             const now = new Date();
@@ -132,7 +121,6 @@ if (diffInMinutes < 15) {
                 return res.status(400).json({ msg: "User already logged in on another device/tab." });
             }
         }
-        // Step 3: Password compare karein (Bcrypt use karke)
         const isMatch = await bcrypt.compare(password, user.password);
         if (!isMatch) {
             return res.status(400).json({ msg: "Invalid Credentials" });
@@ -144,7 +132,6 @@ user.lastActiveAt = new Date();
         await user.save();
         global.io.emit('statusChanged', { userId: user._id, isLoggedIn: true });
 
-        // Step 5: JWT Token generate karein
         const token = jwt.sign(
             { id: user._id, role: user.role }, 
             process.env.JWT_SECRET || 'secret', 
@@ -173,7 +160,6 @@ exports.heartbeat = async (req, res) => {
         const { userId } = req.body;
         if (!userId) return res.status(400).send("User ID required");
 
-        // Sirf lastActiveAt update karein, baaki kuch nahi
         await User.findByIdAndUpdate(userId, { 
             lastActiveAt: new Date() 
         });
@@ -183,12 +169,9 @@ exports.heartbeat = async (req, res) => {
         res.status(500).send("Heartbeat error");
     }
 };
-// ==========================================
-// 3. GET Profile (Settings page data fetch karne ke liye)
-// ==========================================
+
 exports.getUserProfile = async (req, res) => {
     try {
-        // req.user.id auth middleware se aayega
         const user = await User.findById(req.user.id).select('-password');
 
         if (user) {
@@ -201,20 +184,18 @@ exports.getUserProfile = async (req, res) => {
     }
 };
 
-// ==========================================
-// 4. PUT Profile Update (Settings edit karke save karne ke liye)
-// ==========================================
+
 exports.updateUserProfile = async (req, res) => {
     try {
         const user = await User.findById(req.user.id);
 
         if (user) {
-            // New data update logic
+         
             user.name = req.body.name || user.name;
             user.email = req.body.email || user.email;
             
             user.universityId = req.body.universityId || user.universityId;
-            // Agar naya password dala hai toh hi hash karke save karein
+            
             if (req.body.password && req.body.password.trim() !== "") {
                 const salt = await bcrypt.genSalt(10);
                 user.password = await bcrypt.hash(req.body.password, salt);
@@ -241,9 +222,7 @@ exports.updateUserProfile = async (req, res) => {
     }
 };
 
-// ==========================================
-// Other Student Management APIs
-// ==========================================
+
 exports.getAllStudents = async (req, res) => {
     try {
         const students = await User.find({ role: 'student' }).select('-password');
@@ -258,15 +237,15 @@ exports.updateStudentByAdmin = async (req, res) => {
     try {
         const { name, email, universityId, password } = req.body;
 
-        // 1. Password Length Validation (Min 6 digits)
+        
         if (password && password.trim() !== "" && password.length < 6) {
             return res.status(400).json({ message: "Password kam se kam 6 characters ka hona chahiye!" });
         }
 
-        // 2. Duplicate University ID Check
+        
         if (universityId) {
             const existingStudent = await User.findOne({ universityId });
-            // Agar ID mil gayi aur wo us student ki nahi hai jise hum update kar rahe hain
+           
             if (existingStudent && existingStudent._id.toString() !== req.params.id) {
                 return res.status(400).json({ message: "Ye University ID pehle se kisi aur student ko assigned hai!" });
             }
@@ -290,7 +269,7 @@ exports.updateStudentByAdmin = async (req, res) => {
             res.status(404).json({ message: 'Student nahi mila' });
         }
     } catch (error) {
-        // Agar database level par koi unique constraint fail hota hai toh uska error handling
+    
         if (error.code === 11000) {
             return res.status(400).json({ message: "Duplicate data: Ye ID ya Email pehle se exist karta hai!" });
         }
@@ -304,7 +283,7 @@ exports.deleteStudentByAdmin = async (req, res) => {
   try {
     const studentId = req.params.id;
 
-    // 1. Student ko dhoondhein (universityId nikalne ke liye)
+
     const student = await User.findById(studentId);
     if (!student) {
       return res.status(404).json({ message: 'Student not found' });
@@ -312,11 +291,10 @@ exports.deleteStudentByAdmin = async (req, res) => {
 
     const universityId = student.universityId;
 
-    // 2. Attendance collection se us student ka saara data delete karein
-    // Kyunki aapka Attendance schema universityId use kar raha hai ref ke liye
+    
     await Attendance.deleteMany({ universityId: universityId });
 
-    // 3. User collection se permanently remove karein
+  
     await User.findByIdAndDelete(studentId);
 
     res.json({ success: true, message: 'Student and their attendance record removed permanently' });
@@ -328,17 +306,17 @@ exports.deleteStudentByAdmin = async (req, res) => {
 
 exports.logout = async (req, res) => {
     try {
-        const userId = req.user.id; // Yeh middleware se aayega (JWT verify hone ke baad)
+        const userId = req.user.id; 
         await User.findByIdAndUpdate(userId, { 
             isLoggedIn: false,
             lastActiveAt: new Date()
              
         });
-        // Socket.io se dashboard ko signal bhejein
+        
         if (global.io) {
             global.io.emit('statusChanged', { userId: userId, isLoggedIn: false });
         }
-        // global.io.emit('statusChanged', { userId: userId, isLoggedIn: false });
+        
         res.json({ msg: "Logged out successfully" });
     } catch (err) {
         console.error(err.message);
@@ -350,7 +328,7 @@ exports.logoutOnClose = async (req, res) => {
     try {
         const { email } = req.body;
         if (email) {
-            // Database mein user ka status update karein
+        
             await User.findOneAndUpdate(
                 { email: email }, 
                 { isLoggedIn: false, lastActiveAt: new Date() }

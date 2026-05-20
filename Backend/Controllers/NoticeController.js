@@ -3,11 +3,9 @@
 
 const Notice = require('../Models/Notice');
 
-// 1. Naya Announcement Post karna (Admin ke liye)
 exports.createNotice = async (req, res) => {
     try {
         const { title, content, category } = req.body;
-        // req.user comes from protect middleware
         const newNotice = new Notice({ 
             title, 
             content, 
@@ -23,10 +21,8 @@ exports.createNotice = async (req, res) => {
     }
 };
 
-// 2. Saare Announcements mangwana (Student side ke liye)
 exports.getNotices = async (req, res) => {
     try {
-        // Sort by Date (Naya wala upar)
         const notices = await Notice.find().sort({ createdAt: -1 });
         res.status(200).json(notices);
     } catch (error) {
@@ -35,7 +31,6 @@ exports.getNotices = async (req, res) => {
 };
 
 
-// Delete Notice
 exports.deleteNotice = async (req, res) => {
     try {
         const { id } = req.params;
@@ -46,7 +41,7 @@ exports.deleteNotice = async (req, res) => {
     }
 };
 
-// Update Notice
+
 exports.updateNotice = async (req, res) => {
     try {
         const { id } = req.params;
@@ -55,7 +50,7 @@ exports.updateNotice = async (req, res) => {
         const updatedNotice = await Notice.findByIdAndUpdate(
             id, 
             { content, title }, 
-            { new: true } // Taaki update hone ke baad naya data return kare
+            { new: true } 
         );
         
         res.status(200).json({ message: "Notice updated successfully!", updatedNotice });
